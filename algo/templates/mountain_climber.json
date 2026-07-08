@@ -1,0 +1,22 @@
+{
+    "action_name": "mountain_climber",
+    "display_name": "登山跑",
+    "action_type": "cardio",
+    "primary_joints": ["left_knee", "right_knee", "left_hip", "right_hip"],
+    "counting": {
+        "key": "left_knee",
+        "secondary_key": "right_knee",
+        "min_angle": 40.0,
+        "max_angle": 140.0
+    },
+    "quality_ranges": {
+        "knee": [40.0, 80.0],
+        "torso_tilt": [0.0, 20.0]
+    },
+    "score_weights": {
+        "angle": 0.35,
+        "alignment": 0.35,
+        "amplitude": 0.3
+    },
+    "calorie_per_min": 10.0
+}

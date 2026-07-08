@@ -1,0 +1,22 @@
+{
+    "action_name": "pullup",
+    "display_name": "引体向上",
+    "action_type": "strength",
+    "primary_joints": ["left_elbow", "right_elbow"],
+    "counting": {
+        "key": "left_elbow",
+        "secondary_key": "right_elbow",
+        "min_angle": 30.0,
+        "max_angle": 170.0
+    },
+    "quality_ranges": {
+        "elbow": [20.0, 40.0],
+        "torso_tilt": [0.0, 20.0]
+    },
+    "score_weights": {
+        "angle": 0.5,
+        "alignment": 0.3,
+        "amplitude": 0.2
+    },
+    "calorie_per_min": 8.0
+}

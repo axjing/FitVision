@@ -1,0 +1,23 @@
+{
+    "action_name": "squat",
+    "display_name": "深蹲",
+    "action_type": "strength",
+    "primary_joints": ["left_knee", "right_knee", "left_hip", "right_hip"],
+    "counting": {
+        "key": "left_knee",
+        "secondary_key": "right_knee",
+        "min_angle": 60.0,
+        "max_angle": 160.0
+    },
+    "quality_ranges": {
+        "knee": [85.0, 120.0],
+        "hip": [80.0, 110.0],
+        "torso_tilt": [0.0, 20.0]
+    },
+    "score_weights": {
+        "angle": 0.4,
+        "alignment": 0.3,
+        "amplitude": 0.3
+    },
+    "calorie_per_min": 8.0
+}

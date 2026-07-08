@@ -1,0 +1,22 @@
+{
+    "action_name": "burpee",
+    "display_name": "波比跳",
+    "action_type": "cardio",
+    "primary_joints": ["left_knee", "right_knee", "left_elbow", "right_elbow"],
+    "counting": {
+        "key": "left_knee",
+        "secondary_key": "right_knee",
+        "min_angle": 50.0,
+        "max_angle": 170.0
+    },
+    "quality_ranges": {
+        "knee": [50.0, 170.0],
+        "elbow": [30.0, 170.0]
+    },
+    "score_weights": {
+        "angle": 0.35,
+        "alignment": 0.35,
+        "amplitude": 0.3
+    },
+    "calorie_per_min": 14.0
+}

@@ -1,0 +1,21 @@
+{
+    "action_name": "glute_bridge",
+    "display_name": "臀桥",
+    "action_type": "strength",
+    "primary_joints": ["left_hip", "right_hip"],
+    "counting": {
+        "key": "left_hip",
+        "secondary_key": "right_hip",
+        "min_angle": 120.0,
+        "max_angle": 175.0
+    },
+    "quality_ranges": {
+        "hip": [160.0, 180.0]
+    },
+    "score_weights": {
+        "angle": 0.5,
+        "alignment": 0.3,
+        "amplitude": 0.2
+    },
+    "calorie_per_min": 4.0
+}

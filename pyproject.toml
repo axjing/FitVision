@@ -1,0 +1,61 @@
+[project]
+name = "fitvision"
+version = "0.1.0"
+description = "Full-stack fitness action recognition system based on video vision"
+requires-python = ">=3.10"
+dependencies = [
+    # Algorithm core
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "opencv-python>=4.8.0",
+    "transformers>=4.30.0",
+    "safetensors>=0.3.0",
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "pillow>=10.0.0",
+    # Backend
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "websockets>=12.0",
+    "python-multipart>=0.0.6",
+    # Database
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.12.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+]
+
+[project.optional-dependencies]
+pose = [
+    # Pose estimation models — install as needed
+    "ultralytics>=8.1.0",      # YOLO11-Pose
+    "mediapipe>=0.10.0",       # MediaPipe Pose (CPU fallback)
+]
+dev = [
+    "ruff>=0.1.0",
+    "mypy>=1.5.0",
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "httpx>=0.25.0",
+    "types-Pillow",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["algo*", "backend*", "tests*"]
+exclude = ["frontend*", "scripts*", "data*"]

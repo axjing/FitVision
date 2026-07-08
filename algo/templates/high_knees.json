@@ -1,0 +1,21 @@
+{
+    "action_name": "high_knees",
+    "display_name": "高抬腿",
+    "action_type": "cardio",
+    "primary_joints": ["left_knee", "right_knee"],
+    "counting": {
+        "key": "left_knee",
+        "secondary_key": "right_knee",
+        "min_angle": 40.0,
+        "max_angle": 120.0
+    },
+    "quality_ranges": {
+        "knee": [40.0, 90.0]
+    },
+    "score_weights": {
+        "angle": 0.4,
+        "alignment": 0.3,
+        "amplitude": 0.3
+    },
+    "calorie_per_min": 11.0
+}

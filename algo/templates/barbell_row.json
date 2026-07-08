@@ -1,0 +1,22 @@
+{
+    "action_name": "barbell_row",
+    "display_name": "杠铃划船",
+    "action_type": "strength",
+    "primary_joints": ["left_elbow", "right_elbow"],
+    "counting": {
+        "key": "left_elbow",
+        "secondary_key": "right_elbow",
+        "min_angle": 40.0,
+        "max_angle": 140.0
+    },
+    "quality_ranges": {
+        "elbow": [40.0, 60.0],
+        "torso_tilt": [30.0, 60.0]
+    },
+    "score_weights": {
+        "angle": 0.4,
+        "alignment": 0.35,
+        "amplitude": 0.25
+    },
+    "calorie_per_min": 6.0
+}

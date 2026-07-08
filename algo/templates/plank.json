@@ -1,0 +1,22 @@
+{
+    "action_name": "plank",
+    "display_name": "平板支撑",
+    "action_type": "strength",
+    "primary_joints": ["torso_tilt"],
+    "counting": {
+        "key": "torso_tilt",
+        "secondary_key": null,
+        "min_angle": 0.0,
+        "max_angle": 15.0,
+        "is_duration": true
+    },
+    "quality_ranges": {
+        "torso_tilt": [0.0, 15.0]
+    },
+    "score_weights": {
+        "angle": 0.3,
+        "alignment": 0.5,
+        "amplitude": 0.2
+    },
+    "calorie_per_min": 3.5
+}

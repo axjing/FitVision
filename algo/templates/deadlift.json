@@ -1,0 +1,22 @@
+{
+    "action_name": "deadlift",
+    "display_name": "硬拉",
+    "action_type": "strength",
+    "primary_joints": ["left_hip", "right_hip", "left_knee", "right_knee"],
+    "counting": {
+        "key": "left_hip",
+        "secondary_key": "right_hip",
+        "min_angle": 50.0,
+        "max_angle": 170.0
+    },
+    "quality_ranges": {
+        "hip": [40.0, 70.0],
+        "torso_tilt": [0.0, 45.0]
+    },
+    "score_weights": {
+        "angle": 0.45,
+        "alignment": 0.35,
+        "amplitude": 0.2
+    },
+    "calorie_per_min": 6.0
+}

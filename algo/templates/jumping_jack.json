@@ -1,0 +1,22 @@
+{
+    "action_name": "jumping_jack",
+    "display_name": "开合跳",
+    "action_type": "cardio",
+    "primary_joints": ["left_elbow", "right_elbow", "left_knee", "right_knee"],
+    "counting": {
+        "key": "left_elbow",
+        "secondary_key": "right_elbow",
+        "min_angle": 30.0,
+        "max_angle": 170.0
+    },
+    "quality_ranges": {
+        "elbow": [30.0, 170.0],
+        "knee": [150.0, 180.0]
+    },
+    "score_weights": {
+        "angle": 0.3,
+        "alignment": 0.4,
+        "amplitude": 0.3
+    },
+    "calorie_per_min": 10.0
+}

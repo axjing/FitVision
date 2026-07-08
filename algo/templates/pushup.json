@@ -1,0 +1,22 @@
+{
+    "action_name": "pushup",
+    "display_name": "俯卧撑",
+    "action_type": "strength",
+    "primary_joints": ["left_elbow", "right_elbow"],
+    "counting": {
+        "key": "left_elbow",
+        "secondary_key": "right_elbow",
+        "min_angle": 30.0,
+        "max_angle": 160.0
+    },
+    "quality_ranges": {
+        "elbow": [20.0, 50.0],
+        "torso_tilt": [0.0, 30.0]
+    },
+    "score_weights": {
+        "angle": 0.4,
+        "alignment": 0.35,
+        "amplitude": 0.25
+    },
+    "calorie_per_min": 7.0
+}

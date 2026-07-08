@@ -1,0 +1,22 @@
+{
+    "action_name": "lateral_raise",
+    "display_name": "哑铃侧平举",
+    "action_type": "strength",
+    "primary_joints": ["left_elbow", "right_elbow"],
+    "counting": {
+        "key": "left_elbow",
+        "secondary_key": "right_elbow",
+        "min_angle": 30.0,
+        "max_angle": 170.0
+    },
+    "quality_ranges": {
+        "elbow": [160.0, 180.0],
+        "torso_tilt": [0.0, 15.0]
+    },
+    "score_weights": {
+        "angle": 0.45,
+        "alignment": 0.35,
+        "amplitude": 0.2
+    },
+    "calorie_per_min": 3.0
+}
