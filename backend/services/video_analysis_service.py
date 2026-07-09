@@ -1,0 +1,120 @@
+"""Video analysis service: runs offline analysis and persists results."""
+
+from __future__ import annotations
+
+import time
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy.exc import SQLAlchemyError
+
+from algo.config import AlgoConfig
+from algo.pipeline import InferencePipeline
+from algo.types import PipelineResult
+from backend.database import SessionFactory
+from backend.models.action_detail import ActionDetail
+from backend.models.training_record import TrainingRecord
+from backend.schemas.upload import VideoUploadResponse
+
+
+class VideoAnalysisService:
+    """Processes uploaded video files through the offline analysis pipeline."""
+
+    def __init__(self) -> None:
+        self._upload_dir = (
+            Path(__file__).resolve().parent.parent.parent / "data" / "uploads"
+        )
+        self._upload_dir.mkdir(parents=True, exist_ok=True)
+
+    @property
+    def upload_dir(self) -> Path:
+        return self._upload_dir
+
+    def run_analysis(self, video_path: str | Path) -> VideoUploadResponse:
+        """Run full offline analysis on a video file.
+
+        Args:
+            video_path: Path to the video file.
+
+        Returns:
+            VideoUploadResponse with analysis summary.
+        """
+        pipeline = InferencePipeline(
+            config=AlgoConfig.offline_high_precision()
+        )
+
+        try:
+            start = time.time()
+            results = pipeline.process_video(video_path)
+            processing_time = time.time() - start
+        finally:
+            pipeline.release()
+
+        summary = self._aggregate_results(results)
+        record_id = self._save_to_db(summary, processing_time)
+
+        return VideoUploadResponse(
+            record_id=record_id,
+            total_frames=len(results),
+            total_count=summary["total_count"],
+            avg_score=summary["avg_score"],
+            total_calorie=summary["total_calorie"],
+            actions_detected=summary["actions_detected"],
+            processing_time_sec=round(processing_time, 1),
+        )
+
+    def _aggregate_results(
+        self, results: list[PipelineResult]
+    ) -> dict[str, Any]:
+        """Aggregate frame-level results into session summary."""
+        action_counts: dict[str, int] = defaultdict(int)
+        scores: list[float] = []
+
+        for r in results:
+            if r.count is not None and r.count.count > 0:
+                name = r.count.action_name
+                if name not in ("unknown", "rest"):
+                    action_counts[name] = r.count.count
+            if r.quality is not None:
+                scores.append(r.quality.total_score)
+
+        total_count = sum(action_counts.values())
+        avg_score = sum(scores) / len(scores) if scores else None
+
+        return {
+            "total_count": total_count,
+            "avg_score": round(avg_score, 1) if avg_score else None,
+            "total_calorie": None,
+            "actions_detected": dict(action_counts),
+        }
+
+    def _save_to_db(
+        self, summary: dict[str, Any], _processing_time: float
+    ) -> int:
+        """Persist analysis results to database."""
+        db = SessionFactory()
+        try:
+            record = TrainingRecord(
+                total_count=summary["total_count"],
+                total_calorie=summary["total_calorie"],
+                avg_score=summary["avg_score"],
+            )
+            db.add(record)
+            db.flush()
+
+            for action_name, count in summary["actions_detected"].items():
+                detail = ActionDetail(
+                    record_id=record.record_id,
+                    count=count,
+                    error_tags=None,
+                )
+                db.add(detail)
+
+            db.commit()
+            return record.record_id
+        except SQLAlchemyError:
+            db.rollback()
+            raise
+        finally:
+            db.close()
