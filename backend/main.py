@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from backend.config import config
 from backend.database import init_db
-from backend.routers import records, templates, users
+from backend.routers import records, templates, upload, users
 from backend.services.inference_service import inference_service
 from backend.services.video_stream import handle_inference_websocket
 
@@ -44,6 +44,7 @@ app.add_middleware(
 app.include_router(users.router)
 app.include_router(templates.router)
 app.include_router(records.router)
+app.include_router(upload.router)
 
 
 # WebSocket endpoint
