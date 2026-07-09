@@ -1,59 +1,35 @@
 import { useState, useCallback, useRef } from 'react'
+import { uploadVideo } from '../api'
+import type { UploadResult } from '../types'
 
 export default function OfflineAnalysis() {
   const [uploading, setUploading] = useState(false)
-  const [analyzing, setAnalyzing] = useState(false)
-  const [progress, setProgress] = useState(0)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [result, setResult] = useState<UploadResult | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const handleUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+  const handleUpload = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      if (!file) return
 
-    setUploading(true)
-    setProgress(0)
-    setErrorMsg(null)
+      setUploading(true)
+      setErrorMsg(null)
+      setResult(null)
 
-    const formData = new FormData()
-    formData.append('file', file)
-
-    try {
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      })
-
-      if (!response.ok) {
-        setErrorMsg(`上传失败：服务器返回 ${response.status}`)
+      try {
+        const data = await uploadVideo(file)
+        setResult(data)
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error ? err.message : '上传失败，请重试',
+        )
+      } finally {
         setUploading(false)
-        return
       }
-
-      const data = await response.json()
-      // Start analysis
-      setAnalyzing(true)
-      simulateAnalysis(data.record_id)
-    } catch (err) {
-      setErrorMsg(`上传失败：${err instanceof Error ? err.message : '网络错误'}`)
-      setUploading(false)
-    } finally {
-      setUploading(false)
-    }
-  }, [])
-
-  const simulateAnalysis = (_recordId: number) => {
-    let p = 0
-    const timer = setInterval(() => {
-      p += Math.random() * 10
-      if (p >= 100) {
-        p = 100
-        setAnalyzing(false)
-        clearInterval(timer)
-      }
-      setProgress(Math.round(p))
-    }, 500)
-  }
+    },
+    [],
+  )
 
   return (
     <div className="card">
@@ -68,12 +44,14 @@ export default function OfflineAnalysis() {
           borderRadius: 8,
           padding: 48,
           textAlign: 'center',
-          cursor: 'pointer',
+          cursor: uploading ? 'default' : 'pointer',
         }}
-        onClick={() => fileInputRef.current?.click()}
+        onClick={() => !uploading && fileInputRef.current?.click()}
       >
         {uploading ? (
-          <p>上传中...</p>
+          <p>上传并分析中，请稍候...</p>
+        ) : result ? (
+          <AnalysisSummary summary={result} />
         ) : (
           <>
             <p style={{ fontSize: 48, marginBottom: 8 }}>📹</p>
@@ -93,34 +71,68 @@ export default function OfflineAnalysis() {
         />
       </div>
 
-      {analyzing && (
-        <div style={{ marginTop: 24 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-            <span>分析进度</span>
-            <span>{progress}%</span>
-          </div>
-          <div style={{ height: 8, background: '#222', borderRadius: 4, overflow: 'hidden' }}>
-            <div
-              style={{
-                width: `${progress}%`,
-                height: '100%',
-                background: '#4fc3f7',
-                transition: 'width 0.3s',
-              }}
-            />
-          </div>
-        </div>
-      )}
-
       {errorMsg && (
-        <div style={{ marginTop: 24, padding: 12, background: '#2a1a1a', borderRadius: 6, color: '#ef5350' }}>
+        <div
+          style={{
+            marginTop: 24,
+            padding: '12px 16px',
+            background: '#2a1a1a',
+            borderRadius: 6,
+            color: '#ef5350',
+          }}
+        >
           {errorMsg}
         </div>
       )}
+    </div>
+  )
+}
 
-      {!analyzing && !uploading && (
-        <div style={{ marginTop: 24, color: '#666' }}>
-          <p>支持的动作类型：深蹲、俯卧撑、硬拉、推举、引体向上等 15+ 种</p>
+function AnalysisSummary({ summary }: { summary: UploadResult }) {
+  const actions = Object.entries(summary.actions_detected)
+    .map(([name, count]) => `${name}: ${count}次`)
+    .join('，') || '未检测到动作'
+
+  return (
+    <div style={{ textAlign: 'left' }}>
+      <h3 style={{ marginBottom: 12 }}>分析完成</h3>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: 16,
+        }}
+      >
+        <div>
+          <div style={{ fontSize: 12, color: '#666' }}>总帧数</div>
+          <div style={{ fontSize: 24, fontWeight: 700 }}>
+            {summary.total_frames}
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, color: '#666' }}>总次数</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: '#4caf50' }}>
+            {summary.total_count}
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, color: '#666' }}>平均评分</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: '#ff9800' }}>
+            {summary.avg_score != null
+              ? summary.avg_score.toFixed(1)
+              : '--'}
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, color: '#666' }}>处理耗时</div>
+          <div style={{ fontSize: 24, fontWeight: 700 }}>
+            {summary.processing_time_sec.toFixed(1)}s
+          </div>
+        </div>
+      </div>
+      {actions && (
+        <div style={{ marginTop: 16, fontSize: 14, color: '#ccc' }}>
+          检测到动作：{actions}
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
 import axios from 'axios'
-import type { TrainingRecord, ActionTemplate } from '../types'
+import type { TrainingRecord, ActionTemplate, UploadResult } from '../types'
 
 const api = axios.create({
   baseURL: '/api',
@@ -27,6 +27,16 @@ export async function fetchRecords(
 
 export async function fetchRecordDetail(recordId: number): Promise<TrainingRecord & { details: unknown[] }> {
   const { data } = await api.get(`/records/${recordId}`)
+  return data
+}
+
+export async function uploadVideo(file: File): Promise<UploadResult> {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const { data } = await api.post('/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
   return data
 }
 

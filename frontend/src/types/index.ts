@@ -42,3 +42,13 @@ export interface ActionTemplate {
   action_type: string
   calorie_per_min: number
 }
+
+export interface UploadResult {
+  record_id: number
+  total_frames: number
+  total_count: number
+  avg_score: number | null
+  total_calorie: number | null
+  actions_detected: Record<string, number>
+  processing_time_sec: number
+}
