@@ -46,7 +46,11 @@ def test_multiple_reps():
                 knee = 50.0   # deep squat (must be below min_angle=60)
             else:
                 knee = 170.0
-            counter.update("squat", {"left_knee": knee, "right_knee": knee}, frame_index=base + i)
+            counter.update(
+                "squat",
+                {"left_knee": knee, "right_knee": knee},
+                frame_index=base + i,
+            )
 
     assert counter.get_count("squat") >= num_reps
 

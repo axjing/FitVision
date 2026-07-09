@@ -50,10 +50,10 @@ class SlidingWindow:
 
         # Check stride: only emit every N frames
         latest_frame = self._buffer[-1][0]
-        if self._last_emit_frame >= 0 and latest_frame - self._last_emit_frame < self.stride:
-            return False
-
-        return True
+        return not (
+            self._last_emit_frame >= 0
+            and latest_frame - self._last_emit_frame < self.stride
+        )
 
     def get_sequence(self) -> np.ndarray:
         """Get the latest window_size frames as a numpy array.

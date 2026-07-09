@@ -69,5 +69,6 @@ class AlgoConfig:
         return cfg
 
 
-# Global default config instance (kept for backward compatibility; prefer AlgoConfig.realtime() or AlgoConfig.offline_high_precision())
+# Global default config instance.
+# Prefer AlgoConfig.realtime() or AlgoConfig.offline_high_precision().
 default_config = AlgoConfig()

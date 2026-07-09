@@ -75,7 +75,12 @@ class UltralyticsPoseEstimator(PoseEstimator):
         )
 
         r = results[0]
-        if r.keypoints is None or r.keypoints.data is None or len(r.keypoints.data) == 0:
+        has_no_keypoints = (
+            r.keypoints is None
+            or r.keypoints.data is None
+            or len(r.keypoints.data) == 0
+        )
+        if has_no_keypoints:
             # No person detected — return empty keypoints
             return DetectionResult(
                 keypoints=np.zeros((COCO_KEYPOINT_COUNT, 3), dtype=np.float32),
@@ -96,7 +101,7 @@ class UltralyticsPoseEstimator(PoseEstimator):
             if boxes is not None:
                 box = boxes.xyxy[i].cpu().numpy()
                 area = (box[2] - box[0]) * (box[3] - box[1])
-                conf = float(boxes.conf[i]) if hasattr(boxes, "conf") else 1.0
+                _ = float(boxes.conf[i]) if hasattr(boxes, "conf") else 1.0
             else:
                 x_vals = kpts[i, :, 0].cpu().numpy()
                 y_vals = kpts[i, :, 1].cpu().numpy()
@@ -106,7 +111,7 @@ class UltralyticsPoseEstimator(PoseEstimator):
                                  (y_vals[valid].max() - y_vals[valid].min()))
                 else:
                     area = 0
-                conf = float(kpts[i, :, 2].mean())
+                _ = float(kpts[i, :, 2].mean())
 
             if area > best_area:
                 best_area = area

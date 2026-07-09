@@ -74,7 +74,10 @@ class RuleBasedClassifier(ActionRecognizer):
                 scores["squat"] = min(1.0, knee_range / 100.0)
 
         # Pushup: elbow angle oscillates + horizontal torso
-        elbow_angles = [a.get("left_elbow", 0) + a.get("right_elbow", 0) for a in recent]
+        elbow_angles = [
+            a.get("left_elbow", 0) + a.get("right_elbow", 0)
+            for a in recent
+        ]
         elbow_angles = [a for a in elbow_angles if a > 0]
         if elbow_angles:
             elbow_range = max(elbow_angles) - min(elbow_angles)
@@ -108,7 +111,11 @@ class RuleBasedClassifier(ActionRecognizer):
         # Rest: low movement, all angles stable and near standing
         if len(recent) >= 10:
             all_vars = []
-            for key in ["left_knee", "right_knee", "left_elbow", "right_elbow", "left_hip", "right_hip"]:
+            angle_keys = [
+                "left_knee", "right_knee", "left_elbow",
+                "right_elbow", "left_hip", "right_hip",
+            ]
+            for key in angle_keys:
                 vals = [a.get(key, 0) for a in recent[-10:] if a.get(key, 0) > 0]
                 if vals:
                     all_vars.append(np.var(vals))

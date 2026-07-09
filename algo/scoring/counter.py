@@ -136,9 +136,16 @@ class ExerciseCounter:
 
         # Check for rep completion via angle threshold crossing
         prev_phase = self._last_phase.get(action_name, "neutral")
-        frames_since_last = frame_index - self._last_rep_frame.get(action_name, -999)
+        frames_since_last = frame_index - self._last_rep_frame.get(
+            action_name, -999
+        )
 
-        if angle > max_angle and prev_phase == "down" and frames_since_last >= min_distance:
+        is_rep_complete = (
+            angle > max_angle
+            and prev_phase == "down"
+            and frames_since_last >= min_distance
+        )
+        if is_rep_complete:
             # Completed a rep: went down and now back up
             self._counts[action_name] += 1
             self._last_rep_frame[action_name] = frame_index

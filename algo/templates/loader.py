@@ -9,7 +9,10 @@ from typing import Any
 from algo.config import TEMPLATES_DIR
 
 
-def load_template(action_name: str, template_dir: Path | None = None) -> dict[str, Any] | None:
+def load_template(
+    action_name: str,
+    template_dir: Path | None = None,
+) -> dict[str, Any] | None:
     """Load a single action template by name.
 
     Args:

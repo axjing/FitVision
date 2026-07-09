@@ -54,9 +54,15 @@ RIGHT_HIP_ANGLE_INDICES = (6, 12, 14)
 # Torso tilt: nose(0) - midpoint of hips(11,12) — computed separately
 
 
-def keypoints_to_dict(keypoints_array) -> dict[str, tuple[float, float, float]]:
+def keypoints_to_dict(
+    keypoints_array,
+) -> dict[str, tuple[float, float, float]]:
     """Convert a (17, 3) keypoints array to a named dictionary."""
     return {
-        name: (float(keypoints_array[i, 0]), float(keypoints_array[i, 1]), float(keypoints_array[i, 2]))
+        name: (
+            float(keypoints_array[i, 0]),
+            float(keypoints_array[i, 1]),
+            float(keypoints_array[i, 2]),
+        )
         for i, name in enumerate(COCO_KEYPOINTS)
     }

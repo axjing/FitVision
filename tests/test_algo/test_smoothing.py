@@ -40,7 +40,7 @@ def test_low_confidence_handling():
     smoother = KeypointSmoother()
     kpts = np.zeros((17, 3), dtype=np.float32)
     kpts[:, 2] = 0.9
-    smoothed1 = smoother.smooth(kpts)
+    _ = smoother.smooth(kpts)
 
     # Now make some keypoints low confidence
     kpts2 = kpts.copy()

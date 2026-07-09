@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import time
-
 from fastapi import WebSocket
 
 from backend.services.inference_service import inference_service
@@ -19,7 +17,6 @@ async def handle_inference_websocket(websocket: WebSocket) -> None:
     await websocket.accept()
 
     inference_service.reset()
-    start_time = time.time()
 
     try:
         while True:

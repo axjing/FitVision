@@ -94,7 +94,11 @@ class KeypointSmoother:
                 )
         self._initialized = True
 
-    def smooth(self, keypoints: KeypointsArray, confidences: np.ndarray | None = None) -> KeypointsArray:
+    def smooth(
+        self,
+        keypoints: KeypointsArray,
+        confidences: np.ndarray | None = None,
+    ) -> KeypointsArray:
         """Smooth keypoints using Kalman filters.
 
         Args:
@@ -116,8 +120,10 @@ class KeypointSmoother:
             for j in range(2):
                 val = float(keypoints[i, j])
                 conf = float(keypoints[i, 2])
-                # Use provided confidences array if available, otherwise use confidence from keypoints
-                effective_conf = confidences[i] if confidences is not None else conf
+                # Use provided confidences or fall back to keypoints confidence
+                effective_conf = (
+                    confidences[i] if confidences is not None else conf
+                )
 
                 if effective_conf < threshold:
                     # Low confidence: skip update, keep previous estimate

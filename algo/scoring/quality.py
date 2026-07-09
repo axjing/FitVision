@@ -113,10 +113,9 @@ class QualityScorer:
                 scores.append(100.0)
             else:
                 # Penalize based on distance from range
-                if angle < min_val:
-                    distance = min_val - angle
-                else:
-                    distance = angle - max_val
+                distance = (
+                    min_val - angle if angle < min_val else angle - max_val
+                )
                 penalty = min(distance / 30.0, 1.0)  # max penalty at 30 degrees off
                 scores.append((1.0 - penalty) * 100.0)
 

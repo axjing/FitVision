@@ -33,12 +33,32 @@ class InferenceService:
         return {
             "frame_index": result.frame_index,
             "timestamp": result.timestamp,
-            "keypoints": result.keypoints.tolist() if result.keypoints is not None else None,
-            "action": result.action.action_name if result.action else "unknown",
-            "confidence": result.action.confidence if result.action else 0.0,
+            "keypoints": (
+                result.keypoints.tolist()
+                if result.keypoints is not None
+                else None
+            ),
+            "action": (
+                result.action.action_name
+                if result.action
+                else "unknown"
+            ),
+            "confidence": (
+                result.action.confidence
+                if result.action
+                else 0.0
+            ),
             "count": result.count.count if result.count else 0,
-            "quality_score": result.quality.total_score if result.quality else None,
-            "error_tags": result.quality.error_tags if result.quality else [],
+            "quality_score": (
+                result.quality.total_score
+                if result.quality
+                else None
+            ),
+            "error_tags": (
+                result.quality.error_tags
+                if result.quality
+                else []
+            ),
         }
 
     def process_base64_frame(self, base64_data: str) -> dict[str, Any]:

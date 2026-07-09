@@ -1,4 +1,8 @@
-"""Inference pipeline: pose estimation → smoothing → action recognition → counting → scoring."""
+"""Inference pipeline.
+
+Combines pose estimation, smoothing, action recognition, counting,
+and scoring into a single per-frame processing step.
+"""
 
 from __future__ import annotations
 
@@ -100,7 +104,9 @@ class InferencePipeline:
             )
 
             # 6. Quality scoring
-            result.quality = self._scorer.score(self._current_action, joint_angles, smoothed_kpts)
+            result.quality = self._scorer.score(
+                self._current_action, joint_angles, smoothed_kpts
+            )
 
         # 7. Action prediction
         result.action = ActionPrediction(
@@ -170,7 +176,10 @@ class InferencePipeline:
         self._classifier.release()
 
 
-def create_pipeline(mode: str = "realtime", config: AlgoConfig | None = None) -> InferencePipeline:
+def create_pipeline(
+    mode: str = "realtime",
+    config: AlgoConfig | None = None,
+) -> InferencePipeline:
     """Factory function for creating inference pipelines.
 
     Args:
@@ -181,5 +190,8 @@ def create_pipeline(mode: str = "realtime", config: AlgoConfig | None = None) ->
         Configured InferencePipeline.
     """
     if config is None:
-        config = AlgoConfig.realtime() if mode == "realtime" else AlgoConfig.offline_high_precision()
+        if mode == "realtime":
+            config = AlgoConfig.realtime()
+        else:
+            config = AlgoConfig.offline_high_precision()
     return InferencePipeline(config=config)

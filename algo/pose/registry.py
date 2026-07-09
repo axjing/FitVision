@@ -51,7 +51,10 @@ def create_pose_estimator(
             **kwargs,
         )
 
-    raise ValueError(f"Unknown pose model: {model_name}. Available: {list(_REGISTRY.keys())}")
+    available = list(_REGISTRY.keys())
+    raise ValueError(
+        f"Unknown pose model: {model_name}. Available: {available}"
+    )
 
 
 # Register built-in estimators

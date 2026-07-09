@@ -103,7 +103,7 @@ class VideoAnalysisService:
             db.add(record)
             db.flush()
 
-            for action_name, count in summary["actions_detected"].items():
+            for _action, count in summary["actions_detected"].items():
                 detail = ActionDetail(
                     record_id=record.record_id,
                     count=count,
