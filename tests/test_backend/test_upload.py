@@ -113,6 +113,58 @@ def test_upload_generates_unique_save_path():
     assert paths_seen[0] != paths_seen[1]
 
 
+def test_save_to_db_populates_action_id():
+    """_save_to_db should look up action_id from ActionTemplate by action_name."""
+    from sqlalchemy import create_engine, select
+
+    from backend.database import Base
+    from backend.models.action_detail import ActionDetail
+    from backend.models.action_template import ActionTemplate
+    from backend.services.video_analysis_service import VideoAnalysisService
+
+    # Use an in-memory database isolated from the production DB
+    test_engine = create_engine("sqlite:///:memory:")
+    TestSessionFactory = __import__("sqlalchemy.orm", fromlist=["sessionmaker"]).sessionmaker(
+        bind=test_engine, autocommit=False, autoflush=False
+    )
+
+    # Create tables
+    Base.metadata.create_all(bind=test_engine)
+
+    # Patch SessionFactory so the service uses the in-memory DB
+    with patch("backend.services.video_analysis_service.SessionFactory", TestSessionFactory):
+        db = TestSessionFactory()
+        try:
+            # Insert a template
+            template = ActionTemplate(
+                action_name="squat",
+                action_type="strength",
+                calorie_per_min=5.0,
+            )
+            db.add(template)
+            db.flush()
+            template_id = template.action_id
+
+            summary = {
+                "total_count": 5,
+                "avg_score": 75.0,
+                "total_calorie": None,
+                "actions_detected": {"squat": 5},
+            }
+            service = VideoAnalysisService()
+            record_id = service._save_to_db(summary, 2.5)
+
+            # Verify the detail has the correct action_id
+            detail = db.execute(
+                select(ActionDetail).where(ActionDetail.record_id == record_id)
+            ).scalar_one_or_none()
+
+            assert detail is not None
+            assert detail.action_id == template_id
+        finally:
+            db.close()
+
+
 def test_aggregate_uses_max_count_with_unknown_gaps():
     """When action switches to unknown then back, use max count."""
     from algo.types import CountResult, PipelineResult, QualityScore
