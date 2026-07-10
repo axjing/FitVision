@@ -81,9 +81,7 @@ class VideoAnalysisService:
             self._pipeline.release()
             self._pipeline = None
 
-    def _aggregate_results(
-        self, results: list[PipelineResult]
-    ) -> dict[str, Any]:
+    def _aggregate_results(self, results: list[PipelineResult]) -> dict[str, Any]:
         """Aggregate frame-level results into session summary."""
         action_counts: dict[str, int] = defaultdict(int)
         scores: list[float] = []
@@ -92,9 +90,7 @@ class VideoAnalysisService:
             if r.count is not None and r.count.count > 0:
                 name = r.count.action_name
                 if name not in ("unknown", "rest"):
-                    action_counts[name] = max(
-                        action_counts[name], r.count.count
-                    )
+                    action_counts[name] = max(action_counts[name], r.count.count)
             if r.quality is not None:
                 scores.append(r.quality.total_score)
 
@@ -108,9 +104,7 @@ class VideoAnalysisService:
             "actions_detected": dict(action_counts),
         }
 
-    def _save_to_db(
-        self, summary: dict[str, Any], _processing_time: float
-    ) -> int:
+    def _save_to_db(self, summary: dict[str, Any], _processing_time: float) -> int:
         """Persist analysis results to database."""
         db = SessionFactory()
         try:
@@ -143,4 +137,5 @@ class VideoAnalysisService:
             db.rollback()
             raise
         finally:
-            db.close()
+            if db is not None:
+                db.close()
