@@ -111,3 +111,32 @@ def test_upload_generates_unique_save_path():
 
     assert len(paths_seen) == 2
     assert paths_seen[0] != paths_seen[1]
+
+
+def test_aggregate_uses_max_count_with_unknown_gaps():
+    """When action switches to unknown then back, use max count."""
+    from algo.types import CountResult, PipelineResult, QualityScore
+
+    from backend.services.video_analysis_service import VideoAnalysisService
+
+    results: list[PipelineResult] = [
+        PipelineResult(frame_index=0, timestamp=0.0),
+        PipelineResult(frame_index=50, timestamp=1.67),
+        PipelineResult(frame_index=100, timestamp=3.33),
+    ]
+    results[0].count = CountResult(
+        action_name="squat", count=3, current_angle={}
+    )
+    results[0].quality = QualityScore(total_score=80.0)
+    results[1].count = None
+    results[1].quality = QualityScore(total_score=70.0)
+    results[2].count = CountResult(
+        action_name="squat", count=2, current_angle={}
+    )
+    results[2].quality = QualityScore(total_score=85.0)
+
+    service = VideoAnalysisService()
+    summary = service._aggregate_results(results)
+
+    assert summary["total_count"] == 3
+    assert summary["actions_detected"] == {"squat": 3}

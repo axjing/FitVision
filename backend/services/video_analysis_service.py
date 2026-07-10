@@ -7,6 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+import torch
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -28,10 +29,19 @@ class VideoAnalysisService:
             Path(__file__).resolve().parent.parent.parent / "data" / "uploads"
         )
         self._upload_dir.mkdir(parents=True, exist_ok=True)
+        self._pipeline: InferencePipeline | None = None
 
     @property
     def upload_dir(self) -> Path:
         return self._upload_dir
+
+    def _get_pipeline(self) -> InferencePipeline:
+        """Lazily create and cache the inference pipeline."""
+        if self._pipeline is None:
+            self._pipeline = InferencePipeline(
+                config=AlgoConfig.offline_high_precision()
+            )
+        return self._pipeline
 
     def run_analysis(self, video_path: str | Path) -> VideoUploadResponse:
         """Run full offline analysis on a video file.
@@ -42,16 +52,15 @@ class VideoAnalysisService:
         Returns:
             VideoUploadResponse with analysis summary.
         """
-        pipeline = InferencePipeline(
-            config=AlgoConfig.offline_high_precision()
-        )
+        pipeline = self._get_pipeline()
+        pipeline.reset()
 
+        start = time.time()
         try:
-            start = time.time()
             results = pipeline.process_video(video_path)
             processing_time = time.time() - start
         finally:
-            pipeline.release()
+            torch.cuda.empty_cache()
 
         summary = self._aggregate_results(results)
         record_id = self._save_to_db(summary, processing_time)
@@ -66,6 +75,12 @@ class VideoAnalysisService:
             processing_time_sec=round(processing_time, 1),
         )
 
+    def release(self) -> None:
+        """Release pipeline resources."""
+        if self._pipeline is not None:
+            self._pipeline.release()
+            self._pipeline = None
+
     def _aggregate_results(
         self, results: list[PipelineResult]
     ) -> dict[str, Any]:
@@ -77,7 +92,9 @@ class VideoAnalysisService:
             if r.count is not None and r.count.count > 0:
                 name = r.count.action_name
                 if name not in ("unknown", "rest"):
-                    action_counts[name] = r.count.count
+                    action_counts[name] = max(
+                        action_counts[name], r.count.count
+                    )
             if r.quality is not None:
                 scores.append(r.quality.total_score)
 
