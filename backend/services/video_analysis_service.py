@@ -7,6 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
 from algo.config import AlgoConfig
@@ -14,6 +15,7 @@ from algo.pipeline import InferencePipeline
 from algo.types import PipelineResult
 from backend.database import SessionFactory
 from backend.models.action_detail import ActionDetail
+from backend.models.action_template import ActionTemplate
 from backend.models.training_record import TrainingRecord
 from backend.schemas.upload import VideoUploadResponse
 
@@ -103,9 +105,16 @@ class VideoAnalysisService:
             db.add(record)
             db.flush()
 
-            for _action, count in summary["actions_detected"].items():
+            for action_name, count in summary["actions_detected"].items():
+                template = db.execute(
+                    select(ActionTemplate).where(
+                        ActionTemplate.action_name == action_name
+                    )
+                ).scalar_one_or_none()
+
                 detail = ActionDetail(
                     record_id=record.record_id,
+                    action_id=template.action_id if template else None,
                     count=count,
                     error_tags=None,
                 )
