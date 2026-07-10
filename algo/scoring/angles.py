@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import numpy.typing as npt
 
 from algo.types import KeypointsArray
 from algo.utils.keypoint_schema import (
@@ -15,7 +16,11 @@ from algo.utils.keypoint_schema import (
 )
 
 
-def compute_angle(p1: np.ndarray, p2: np.ndarray, p3: np.ndarray) -> float:
+def compute_angle(
+    p1: npt.NDArray[np.float64],
+    p2: npt.NDArray[np.float64],
+    p3: npt.NDArray[np.float64],
+) -> float:
     """Compute the angle at p2 formed by p1-p2-p3.
 
     Args:
@@ -113,6 +118,6 @@ def compute_body_scale(keypoints: KeypointsArray) -> float:
 
     Used for normalizing joint angles and positions.
     """
-    left_scale = compute_limb_length(keypoints, 5, 11)   # shoulder to hip
+    left_scale = compute_limb_length(keypoints, 5, 11)  # shoulder to hip
     right_scale = compute_limb_length(keypoints, 6, 12)  # shoulder to hip
     return (left_scale + right_scale) / 2.0

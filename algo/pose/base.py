@@ -5,6 +5,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 import numpy as np
+import numpy.typing as npt
 
 from algo.types import DetectionResult
 
@@ -17,7 +18,7 @@ class PoseEstimator(ABC):
         self.device = device
 
     @abstractmethod
-    def predict(self, image: np.ndarray) -> DetectionResult:
+    def predict(self, image: npt.NDArray[np.uint8]) -> DetectionResult:
         """Run pose estimation on a single image.
 
         Args:
@@ -27,7 +28,9 @@ class PoseEstimator(ABC):
             DetectionResult with keypoints (17, 3) array and metadata.
         """
 
-    def predict_batch(self, images: list[np.ndarray]) -> list[DetectionResult]:
+    def predict_batch(
+        self, images: list[npt.NDArray[np.uint8]]
+    ) -> list[DetectionResult]:
         """Run pose estimation on multiple images.
 
         Default implementation calls predict() for each image.
