@@ -101,7 +101,6 @@ class UltralyticsPoseEstimator(PoseEstimator):
             if boxes is not None:
                 box = boxes.xyxy[i].cpu().numpy()
                 area = (box[2] - box[0]) * (box[3] - box[1])
-                _ = float(boxes.conf[i]) if hasattr(boxes, "conf") else 1.0
             else:
                 x_vals = kpts[i, :, 0].cpu().numpy()
                 y_vals = kpts[i, :, 1].cpu().numpy()
@@ -111,7 +110,6 @@ class UltralyticsPoseEstimator(PoseEstimator):
                                  (y_vals[valid].max() - y_vals[valid].min()))
                 else:
                     area = 0
-                _ = float(kpts[i, :, 2].mean())
 
             if area > best_area:
                 best_area = area
