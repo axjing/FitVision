@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import logging
+
 from fastapi import WebSocket
 
 from backend.services.inference_service import inference_service
+
+logger = logging.getLogger(__name__)
 
 
 async def handle_inference_websocket(websocket: WebSocket) -> None:
@@ -34,7 +38,9 @@ async def handle_inference_websocket(websocket: WebSocket) -> None:
             result = inference_service.process_base64_frame(data)
             await websocket.send_json(result)
 
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning(
+            "WebSocket connection closed: %s", e, exc_info=True
+        )
     finally:
         await websocket.close()
