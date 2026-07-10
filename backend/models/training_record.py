@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from sqlalchemy import DateTime, ForeignKey, Integer, Real
+from datetime import datetime
+
+from sqlalchemy import DateTime, Float, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -16,11 +18,13 @@ class TrainingRecord(Base):
     user_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("user.user_id"), nullable=True
     )
-    start_time: Mapped[str] = mapped_column(DateTime, server_default=func.now(), nullable=False)
-    end_time: Mapped[str | None] = mapped_column(DateTime, nullable=True)
+    start_time: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False
+    )
+    end_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     total_count: Mapped[int] = mapped_column(Integer, default=0)
-    total_calorie: Mapped[float | None] = mapped_column(Real, nullable=True)
-    avg_score: Mapped[float | None] = mapped_column(Real, nullable=True)
+    total_calorie: Mapped[float | None] = mapped_column(Float, nullable=True)
+    avg_score: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     user = relationship("User", back_populates="records")
     details = relationship("ActionDetail", back_populates="record", cascade="all, delete-orphan")

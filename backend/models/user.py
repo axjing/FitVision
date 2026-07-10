@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from sqlalchemy import DateTime, Integer, Real, String
+from datetime import datetime
+
+from sqlalchemy import DateTime, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -14,9 +16,9 @@ class User(Base):
 
     user_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
-    height: Mapped[float | None] = mapped_column(Real, nullable=True)
-    weight: Mapped[float | None] = mapped_column(Real, nullable=True)
-    create_time: Mapped[str] = mapped_column(
+    height: Mapped[float | None] = mapped_column(Float, nullable=True)
+    weight: Mapped[float | None] = mapped_column(Float, nullable=True)
+    create_time: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), nullable=False
     )
 
