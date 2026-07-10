@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
-import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import app
@@ -81,3 +80,34 @@ def test_upload_video_success_schema():
     assert dumped["avg_score"] == 80.5
     assert dumped["actions_detected"] == {"squat": 7, "pushup": 3}
     assert dumped["processing_time_sec"] == 5.3
+
+
+def test_upload_generates_unique_save_path():
+    """Two uploads with same filename produce different save paths."""
+    mock_result = VideoUploadResponse(
+        record_id=1,
+        total_frames=10,
+        total_count=1,
+        avg_score=80.0,
+        total_calorie=None,
+        actions_detected={},
+        processing_time_sec=0.5,
+    )
+
+    paths_seen: list[str] = []
+
+    for _ in range(2):
+        with patch(
+            "backend.routers.upload._analysis_service.run_analysis",
+            return_value=mock_result,
+        ) as mock_analyze:
+            client.post(
+                "/api/upload",
+                files={"file": ("same.mp4", b"x" * 100, "video/mp4")},
+            )
+            call_args = mock_analyze.call_args
+            save_path = call_args[0][0]
+            paths_seen.append(str(save_path))
+
+    assert len(paths_seen) == 2
+    assert paths_seen[0] != paths_seen[1]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, UploadFile
@@ -30,8 +31,8 @@ def upload_video(file: UploadFile) -> VideoUploadResponse:
             detail=f"Unsupported format: {ext}. Allowed: {ALLOWED_EXTENSIONS}",
         )
 
-    # Save uploaded file
-    save_path = _analysis_service.upload_dir / f"upload_{file.filename}"
+    # Save uploaded file with unique name to avoid collisions
+    save_path = _analysis_service.upload_dir / f"upload_{uuid.uuid4().hex}{ext}"
     try:
         with open(save_path, "wb") as f:
             shutil.copyfileobj(file.file, f)
