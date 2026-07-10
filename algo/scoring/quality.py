@@ -165,22 +165,25 @@ class QualityScorer:
         if not ranges:
             return 50.0  # default
 
-        # Check if the action requires significant movement
-        score = 100.0
+        scores: list[float] = []
         for key, (min_val, max_val) in ranges.items():
             angle = joint_angles.get(key, 0.0)
             if angle == 0.0:
-                score *= 0.5
+                # Undetected: neutral score, don't penalize harshly
+                scores.append(50.0)
                 continue
 
-            # Check if angle is within acceptable amplitude range
             expected_range = max_val - min_val
-            if angle < min_val:
-                score *= max(0.3, 1.0 - (min_val - angle) / expected_range)
-            elif angle > max_val:
-                score *= max(0.5, 1.0 - (angle - max_val) / expected_range)
+            if min_val <= angle <= max_val:
+                scores.append(100.0)
+            elif angle < min_val:
+                ratio = (min_val - angle) / expected_range if expected_range > 0 else 0
+                scores.append(max(0.0, (1.0 - ratio) * 100.0))
+            else:
+                ratio = (angle - max_val) / expected_range if expected_range > 0 else 0
+                scores.append(max(0.0, (1.0 - ratio) * 100.0))
 
-        return score
+        return sum(scores) / len(scores) if scores else 50.0
 
     def _collect_errors(
         self,
