@@ -130,9 +130,13 @@ function AnalysisSummary({ summary }: { summary: UploadResult }) {
           </div>
         </div>
       </div>
-      {actions && (
+      {summary.total_count > 0 ? (
         <div style={{ marginTop: 16, fontSize: 14, color: '#ccc' }}>
           检测到动作：{actions}
+        </div>
+      ) : (
+        <div style={{ marginTop: 16, fontSize: 14, color: '#666' }}>
+          未检测到有效动作，请确保视频中有人物出现
         </div>
       )}
     </div>
