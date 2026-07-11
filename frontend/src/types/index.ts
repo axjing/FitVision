@@ -16,6 +16,7 @@ export interface InferenceResult {
   count: number
   quality_score: number | null
   error_tags: string[]
+  error?: string
 }
 
 export interface User {

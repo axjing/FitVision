@@ -1,7 +1,7 @@
-import React, { useRef, useEffect } from 'react'
+import { useRef, useEffect } from 'react'
 
-/** Keypoints as [x, y, confidence] arrays (from backend). */
-type KeypointArray = [number, number, number]
+/** A single keypoint as [x, y, confidence]. */
+type Point3 = [number, number, number]
 
 // COCO skeleton pairs
 const SKELETON: [number, number][] = [
@@ -15,7 +15,7 @@ const COLORS = [
 ]
 
 interface SkeletonOverlayProps {
-  keypoints: KeypointArray[] | null
+  keypoints: Point3[] | null
   videoWidth: number
   videoHeight: number
 }
@@ -33,31 +33,30 @@ export default function SkeletonOverlay({ keypoints, videoWidth, videoHeight }: 
 
     ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-    for (const personKpts of keypoints) {
-      // Draw skeleton lines
-      for (const [i, j] of SKELETON) {
-        const a = personKpts[i]
-        const b = personKpts[j]
-        if (!a || !b) continue
-        if (a[2] < 0.3 || b[2] < 0.3) continue
+    // Treat keypoints as a single array of Point3
+    const kpts = keypoints
+    for (const [i, j] of SKELETON) {
+      const a = kpts[i]
+      const b = kpts[j]
+      if (!a || !b) continue
+      if (a[2] < 0.3 || b[2] < 0.3) continue
 
-        ctx.beginPath()
-        ctx.moveTo(a[0] * canvas.width, a[1] * canvas.height)
-        ctx.lineTo(b[0] * canvas.width, b[1] * canvas.height)
-        ctx.strokeStyle = '#4fc3f7'
-        ctx.lineWidth = 3
-        ctx.stroke()
-      }
+      ctx.beginPath()
+      ctx.moveTo(a[0] * canvas.width, a[1] * canvas.height)
+      ctx.lineTo(b[0] * canvas.width, b[1] * canvas.height)
+      ctx.strokeStyle = '#4fc3f7'
+      ctx.lineWidth = 3
+      ctx.stroke()
+    }
 
-      // Draw keypoints
-      for (let i = 0; i < personKpts.length; i++) {
-        const kp = personKpts[i]
-        if (!kp || kp[2] < 0.3) continue
-        ctx.beginPath()
-        ctx.arc(kp[0] * canvas.width, kp[1] * canvas.height, 4, 0, Math.PI * 2)
-        ctx.fillStyle = COLORS[i % COLORS.length]
-        ctx.fill()
-      }
+    // Draw keypoints
+    for (let i = 0; i < kpts.length; i++) {
+      const kp = kpts[i]
+      if (!kp || kp[2] < 0.3) continue
+      ctx.beginPath()
+      ctx.arc(kp[0] * canvas.width, kp[1] * canvas.height, 4, 0, Math.PI * 2)
+      ctx.fillStyle = COLORS[i % COLORS.length]
+      ctx.fill()
     }
   }, [keypoints, videoWidth, videoHeight])
 

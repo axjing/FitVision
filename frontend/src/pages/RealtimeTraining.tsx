@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import useCamera from '../hooks/useCamera'
-import useInference from '../hooks/useInference'
+import useInferenceWebSocket from '../hooks/useInference'
 import SkeletonOverlay from '../components/SkeletonOverlay'
 import ScorePanel from '../components/ScorePanel'
 
