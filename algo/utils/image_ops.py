@@ -3,19 +3,21 @@
 from __future__ import annotations
 
 import numpy as np
+import numpy.typing as npt
 from PIL import Image
 
 
-def bgr_to_rgb(frame: np.ndarray) -> np.ndarray:
+def bgr_to_rgb(frame: npt.NDArray[np.uint8]) -> npt.NDArray[np.uint8]:
     """Convert OpenCV BGR frame to RGB."""
     import cv2
-    return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+    return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB).astype(np.uint8)
 
 
 def resize_keep_aspect(
-    image: np.ndarray | Image.Image,
+    image: npt.NDArray[np.uint8] | Image.Image,
     target_size: tuple[int, int] = (640, 640),
-) -> tuple[np.ndarray | Image.Image, tuple[float, float]]:
+) -> tuple[Image.Image, tuple[float, float]]:
     """Resize image while keeping aspect ratio, pad to target_size.
 
     Returns the resized image and the scale factors (scale_x, scale_y).
@@ -49,13 +51,13 @@ def normalize_image(
     image: Image.Image,
     mean: list[float] | None = None,
     std: list[float] | None = None,
-) -> np.ndarray:
+) -> npt.NDArray[np.float32]:
     """Convert PIL image to normalized numpy array (C x H x W)."""
     if mean is None:
         mean = [0.485, 0.456, 0.406]
     if std is None:
         std = [0.229, 0.224, 0.225]
 
-    arr = np.array(image, dtype=np.float32) / 255.0
+    arr = np.asarray(image, dtype=np.float32) / 255.0
     arr = (arr - np.array(mean)) / np.array(std)
-    return arr.transpose(2, 0, 1)
+    return arr.transpose(2, 0, 1)  # type: ignore[no-any-return]

@@ -17,17 +17,30 @@ from __future__ import annotations
 from collections import deque
 
 import numpy as np
+import numpy.typing as npt
 
 from algo.recognition.base import ActionRecognizer
 from algo.types import ActionPrediction
 
 # Supported actions
 KNOWN_ACTIONS = [
-    "squat", "lunge", "pushup", "plank",
-    "jumping_jack", "high_knees", "burpee", "situp",
-    "deadlift", "overhead_press", "barbell_row",
-    "lateral_raise", "glute_bridge", "mountain_climber", "pullup",
-    "rest", "unknown",
+    "squat",
+    "lunge",
+    "pushup",
+    "plank",
+    "jumping_jack",
+    "high_knees",
+    "burpee",
+    "situp",
+    "deadlift",
+    "overhead_press",
+    "barbell_row",
+    "lateral_raise",
+    "glute_bridge",
+    "mountain_climber",
+    "pullup",
+    "rest",
+    "unknown",
 ]
 
 
@@ -75,8 +88,7 @@ class RuleBasedClassifier(ActionRecognizer):
 
         # Pushup: elbow angle oscillates + horizontal torso
         elbow_angles = [
-            a.get("left_elbow", 0) + a.get("right_elbow", 0)
-            for a in recent
+            a.get("left_elbow", 0) + a.get("right_elbow", 0) for a in recent
         ]
         elbow_angles = [a for a in elbow_angles if a > 0]
         if elbow_angles:
@@ -90,7 +102,7 @@ class RuleBasedClassifier(ActionRecognizer):
             knee_var = np.var(knee_angles[-10:]) if len(knee_angles) >= 10 else 999
             elbow_var = np.var(elbow_angles[-10:]) if len(elbow_angles) >= 10 else 999
             if knee_var < 50 and elbow_var < 50:
-                scores["plank"] = min(1.0, 1.0 - (knee_var + elbow_var) / 200.0)
+                scores["plank"] = min(1.0, 1.0 - float(knee_var + elbow_var) / 200.0)
 
         # Deadlift: hip angle oscillates, torso tilts forward
         hip_angles = [a.get("left_hip", 0) + a.get("right_hip", 0) for a in recent]
@@ -112,8 +124,12 @@ class RuleBasedClassifier(ActionRecognizer):
         if len(recent) >= 10:
             all_vars = []
             angle_keys = [
-                "left_knee", "right_knee", "left_elbow",
-                "right_elbow", "left_hip", "right_hip",
+                "left_knee",
+                "right_knee",
+                "left_elbow",
+                "right_elbow",
+                "left_hip",
+                "right_hip",
             ]
             for key in angle_keys:
                 vals = [a.get(key, 0) for a in recent[-10:] if a.get(key, 0) > 0]
@@ -125,10 +141,10 @@ class RuleBasedClassifier(ActionRecognizer):
         if not scores:
             return "unknown", 0.0
 
-        best = max(scores, key=scores.get)
+        best = max(scores, key=lambda k: scores[k])
         return best, scores[best]
 
-    def predict(self, keypoint_sequence: np.ndarray) -> ActionPrediction:
+    def predict(self, keypoint_sequence: npt.NDArray[np.float32]) -> ActionPrediction:
         """Predict action from a keypoint sequence (implements ActionRecognizer).
 
         Args:

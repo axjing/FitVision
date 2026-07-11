@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
+import numpy.typing as npt
 from PIL import Image
 
 from algo.pose.base import PoseEstimator
@@ -36,26 +39,26 @@ class ViTPoseEstimator(PoseEstimator):
         model_name = self.model_path or self.MODEL_NAME
         device_str = get_device(self.device)
 
-        self._processor = AutoImageProcessor.from_pretrained(model_name)
+        self._processor = AutoImageProcessor.from_pretrained(model_name)  # type: ignore[no-untyped-call]
         self._model = AutoModelForKeypointDetection.from_pretrained(model_name)
 
         if device_str == "cuda":
-            self._model = self._model.half().to("cuda")
-        self._model.eval()
+            self._model.half().to("cuda")  # type: ignore[attr-defined]
+        self._model.eval()  # type: ignore[attr-defined]
 
     @property
-    def model(self):
+    def model(self) -> Any:
         if self._model is None:
             self._load_model()
         return self._model
 
     @property
-    def processor(self):
+    def processor(self) -> Any:
         if self._processor is None:
             self._load_model()
         return self._processor
 
-    def predict(self, image: np.ndarray) -> DetectionResult:
+    def predict(self, image: npt.NDArray[np.uint8]) -> DetectionResult:
         """Run ViTPose on a single image.
 
         If a detector is configured, it crops the person region first.
@@ -117,6 +120,7 @@ class ViTPoseEstimator(PoseEstimator):
 
     def release(self) -> None:
         import torch
+
         if self._model is not None and get_device(self.device) == "cuda":
             torch.cuda.empty_cache()
         self._model = None

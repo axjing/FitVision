@@ -7,6 +7,7 @@ from typing import Any
 
 import cv2
 import numpy as np
+import numpy.typing as npt
 
 from algo.config import AlgoConfig
 from algo.pipeline import InferencePipeline
@@ -25,7 +26,7 @@ class InferenceService:
             self._pipeline = InferencePipeline(config=AlgoConfig.realtime())
         return self._pipeline
 
-    def process_frame(self, bgr_frame: np.ndarray) -> dict[str, Any]:
+    def process_frame(self, bgr_frame: npt.NDArray[np.uint8]) -> dict[str, Any]:
         """Process a single frame and return WebSocket-friendly result."""
         pipeline = self.get_pipeline()
         result = pipeline.process_frame(bgr_frame)
@@ -34,31 +35,13 @@ class InferenceService:
             "frame_index": result.frame_index,
             "timestamp": result.timestamp,
             "keypoints": (
-                result.keypoints.tolist()
-                if result.keypoints is not None
-                else None
+                result.keypoints.tolist() if result.keypoints is not None else None
             ),
-            "action": (
-                result.action.action_name
-                if result.action
-                else "unknown"
-            ),
-            "confidence": (
-                result.action.confidence
-                if result.action
-                else 0.0
-            ),
+            "action": (result.action.action_name if result.action else "unknown"),
+            "confidence": (result.action.confidence if result.action else 0.0),
             "count": result.count.count if result.count else 0,
-            "quality_score": (
-                result.quality.total_score
-                if result.quality
-                else None
-            ),
-            "error_tags": (
-                result.quality.error_tags
-                if result.quality
-                else []
-            ),
+            "quality_score": (result.quality.total_score if result.quality else None),
+            "error_tags": (result.quality.error_tags if result.quality else []),
         }
 
     def process_base64_frame(self, base64_data: str) -> dict[str, Any]:
@@ -68,7 +51,7 @@ class InferenceService:
         bgr_frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
         if bgr_frame is None:
             return {"error": "Failed to decode frame"}
-        return self.process_frame(bgr_frame)
+        return self.process_frame(bgr_frame)  # type: ignore[arg-type]
 
     def reset(self) -> None:
         if self._pipeline is not None:

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
+import numpy.typing as npt
 
 from algo.pose.base import PoseEstimator
 from algo.types import COCO_KEYPOINT_COUNT, DetectionResult
@@ -34,7 +37,7 @@ class UltralyticsPoseEstimator(PoseEstimator):
         self._model = None
 
     def _load_model(self) -> None:
-        from ultralytics import YOLO
+        from ultralytics import YOLO  # type: ignore[import-not-found]
 
         device = get_device(self.device)
         if self.model_path:
@@ -46,19 +49,20 @@ class UltralyticsPoseEstimator(PoseEstimator):
 
         # Warm up
         import torch
+
         dtype = torch.float16 if device == "cuda" else torch.float32
         dummy = torch.zeros((1, 3, 640, 640), dtype=dtype)
         if device == "cuda":
             dummy = dummy.to("cuda")
-        self._model.model(dummy)
+        self.model.model(dummy)
 
     @property
-    def model(self):
+    def model(self) -> Any:
         if self._model is None:
             self._load_model()
         return self._model
 
-    def predict(self, image: np.ndarray) -> DetectionResult:
+    def predict(self, image: npt.NDArray[np.uint8]) -> DetectionResult:
         """Run YOLO11-Pose on a single image.
 
         Args:
@@ -106,8 +110,10 @@ class UltralyticsPoseEstimator(PoseEstimator):
                 y_vals = kpts[i, :, 1].cpu().numpy()
                 valid = kpts[i, :, 2] > 0.3
                 if valid.any():
-                    area = float((x_vals[valid].max() - x_vals[valid].min()) *
-                                 (y_vals[valid].max() - y_vals[valid].min()))
+                    area = float(
+                        (x_vals[valid].max() - x_vals[valid].min())
+                        * (y_vals[valid].max() - y_vals[valid].min())
+                    )
                 else:
                     area = 0
 
@@ -143,6 +149,7 @@ class UltralyticsPoseEstimator(PoseEstimator):
 
     def release(self) -> None:
         import torch
+
         if self._model is not None and get_device(self.device) == "cuda":
             torch.cuda.empty_cache()
         self._model = None

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import numpy.typing as npt
 
 from algo.config import AlgoConfig
 from algo.pose.base import PoseEstimator
@@ -55,7 +56,7 @@ class InferencePipeline:
             )
         return self._pose_estimator
 
-    def process_frame(self, bgr_frame: np.ndarray) -> PipelineResult:
+    def process_frame(self, bgr_frame: npt.NDArray[np.uint8]) -> PipelineResult:
         """Process a single BGR frame through the full pipeline.
 
         Args:
@@ -71,11 +72,13 @@ class InferencePipeline:
         estimator = self._get_pose_estimator()
         detection = estimator.predict(bgr_frame)
         result.keypoints = detection.keypoints
-        result.raw_detections.append({
-            "bbox": detection.bbox,
-            "detection_confidence": detection.detection_confidence,
-            "person_count": detection.person_count,
-        })
+        result.raw_detections.append(
+            {
+                "bbox": detection.bbox,
+                "detection_confidence": detection.detection_confidence,
+                "person_count": detection.person_count,
+            }
+        )
 
         if detection.person_count == 0:
             self._frame_index += 1
@@ -148,7 +151,7 @@ class InferencePipeline:
                 if not ret:
                     break
 
-                result = self.process_frame(frame)
+                result = self.process_frame(frame)  # type: ignore[arg-type]
                 results.append(result)
                 frame_count += 1
 

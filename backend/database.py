@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from typing import Any
+
 from sqlalchemy import create_engine, event
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from backend.config import config
 
@@ -13,9 +16,10 @@ engine = create_engine(
     echo=False,
 )
 
+
 # Enable foreign keys for SQLite
 @event.listens_for(engine, "connect")
-def set_sqlite_pragma(dbapi_connection, _):
+def set_sqlite_pragma(dbapi_connection: Any, _: Any) -> None:
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
@@ -23,10 +27,12 @@ def set_sqlite_pragma(dbapi_connection, _):
 
 SessionFactory = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
-Base = DeclarativeBase()
+
+class Base(DeclarativeBase):
+    pass
 
 
-def get_db():
+def get_db() -> Iterator[Session]:
     """FastAPI dependency for database session."""
     db = SessionFactory()
     try:
@@ -35,6 +41,6 @@ def get_db():
         db.close()
 
 
-def init_db():
+def init_db() -> None:
     """Create all tables."""
     Base.metadata.create_all(bind=engine)

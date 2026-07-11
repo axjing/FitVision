@@ -27,7 +27,7 @@ def load_template(
     if not path.exists():
         return None
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        return json.load(f)  # type: ignore[no-any-return]
 
 
 def load_all_templates(template_dir: Path | None = None) -> dict[str, dict[str, Any]]:
@@ -70,7 +70,7 @@ def load_template_as_dataclass(action_name: str) -> Any | None:
         action_type=raw["action_type"],
         primary_joints=raw.get("primary_joints", []),
         counting=raw.get("counting", {}),
-        quality_ranges={k: tuple(v) for k, v in raw.get("quality_ranges", {}).items()},
+        quality_ranges={k: list(v) for k, v in raw.get("quality_ranges", {}).items()},
         score_weights=raw.get("score_weights", {}),
         calorie_per_min=raw.get("calorie_per_min", 5.0),
     )
